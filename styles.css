@@ -109,6 +109,30 @@ h1 em { color: #e6ba70; font-weight: 500; }
 .charge-dots { display: flex; justify-content: flex-end; gap: 5px; padding-top: 4px; }
 .charge-dots i { display: block; width: 8px; height: 8px; border-radius: 50%; background: #dfb55f; box-shadow: 0 0 8px #dfb55f55; }
 
+.objective-status {
+  position: absolute;
+  top: 19%;
+  right: 7.7%;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 205px;
+  padding: 10px 14px;
+  border: 1px solid #d5c59b33;
+  background: #111a20c9;
+  backdrop-filter: blur(7px);
+  transition: border-color .25s, background .25s;
+}
+
+.objective-status-icon { color: var(--amber); font-size: 17px; }
+.objective-copy { display: grid; gap: 5px; }
+.objective-label { color: #aaa995; font: 8px var(--mono); letter-spacing: 1.2px; }
+.objective-text { color: #e8dfcb; font: 10px var(--mono); letter-spacing: .3px; }
+.objective-status[data-state="success"] { border-color: #9ab88a8c; background: #1b2c26e8; }
+.objective-status[data-state="success"] .objective-status-icon,
+.objective-status[data-state="success"] .objective-text { color: #c5dda9; }
+
 .game-message {
   position: absolute;
   left: 50%;
@@ -224,6 +248,9 @@ h1 em { color: #e6ba70; font-weight: 500; }
   .hud-label { font-size: 7px; letter-spacing: .8px; }
   .hud-value { font-size: 16px; }
   .direction-reading { font-size: 9px; }
+  .objective-status { top: auto; right: 7%; bottom: 45%; min-width: 0; padding: 8px 10px; }
+  .objective-label { font-size: 7px; letter-spacing: .8px; }
+  .objective-text { font-size: 9px; }
   .game-message { bottom: 25%; font-size: 9px; }
   .tower-controls { bottom: 8%; width: 90%; gap: 7px; }
   .gust-button { gap: 7px; padding: 10px 8px; }

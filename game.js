@@ -6,9 +6,13 @@ const directionLabel = document.querySelector("#direction-label");
 const gustButtons = [...document.querySelectorAll(".gust-button")];
 const seed = document.querySelector(".amber-seed");
 const rotors = [...document.querySelectorAll(".rotor")];
+const objectiveStatus = document.querySelector("#objective-status");
+const objectiveStatusIcon = document.querySelector("#objective-status-icon");
+const objectiveText = document.querySelector("#objective-text");
 const maxWindSpeed = 18;
 
 let isPlaying = false;
+let objectiveComplete = null;
 let gustCount = 0;
 let seedX = 720;
 let seedY = 418;
@@ -22,6 +26,22 @@ let dragPointerId = null;
 function calculateWindSpeed(angle) {
   const alignment = Math.abs(Math.cos(angle * Math.PI / 180));
   return Number((maxWindSpeed * alignment).toFixed(1));
+}
+
+function updateEqualizationObjective() {
+  const [westRotor, eastRotor] = rotors;
+  const westSpeed = calculateWindSpeed(Number(westRotor.getAttribute("aria-valuenow")));
+  const eastSpeed = calculateWindSpeed(Number(eastRotor.getAttribute("aria-valuenow")));
+  const isComplete = westSpeed === eastSpeed;
+
+  if (objectiveComplete === isComplete) return;
+
+  objectiveComplete = isComplete;
+  objectiveStatus.dataset.state = isComplete ? "success" : "active";
+  objectiveStatusIcon.textContent = isComplete ? "✓" : "↔";
+  objectiveText.textContent = isComplete
+    ? "WIND SPEEDS MATCH — PUZZLE COMPLETE"
+    : "Match both wind speeds";
 }
 
 function setRotorAngle(rotor, angle) {
@@ -41,6 +61,7 @@ function setRotorAngle(rotor, angle) {
   windSpeedLabel.textContent = `${windSpeed.toFixed(1)} m/s`;
   gauge.setAttribute("aria-label", `${name} tower wind gauge: ${windSpeed.toFixed(1)} meters per second`);
   document.querySelector(`#${name}-gauge-needle`).setAttribute("transform", `translate(0 16) rotate(${needleAngle})`);
+  updateEqualizationObjective();
 }
 
 function angleAtPointer(rotor, event) {
@@ -139,6 +160,8 @@ function startGame() {
     seedY = 418;
     velocityX = 0;
     velocityY = 0;
+    setRotorAngle(document.querySelector(".rotor-west"), 0);
+    setRotorAngle(document.querySelector(".rotor-east"), 45);
     gustButtons.forEach((button) => { button.disabled = false; });
     document.querySelectorAll(".charge-dots i").forEach((dot) => { dot.style.opacity = "1"; });
     gameMessage.textContent = "The cavern is holding its breath.";
