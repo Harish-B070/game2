@@ -261,6 +261,36 @@
           <span id="game-message">The cavern is holding its breath.</span>
         </div>
 
+        <div class="lever-controls" id="lever-controls" aria-label="Lower rotor control levers">
+          <div class="lever-control lever-west" data-lever-control="west">
+            <span class="lever-name">WEST / A</span>
+            <div class="lever-input">
+              <button type="button" data-rotor-adjust="west" data-angle-step="-15" aria-label="Turn west rotor counterclockwise">−</button>
+              <span class="lever-angle" id="west-lever-angle">0°</span>
+              <button type="button" data-rotor-adjust="west" data-angle-step="15" aria-label="Turn west rotor clockwise">+</button>
+            </div>
+            <span class="lever-state" id="west-lever-state" role="status" aria-live="polite">DRY</span>
+          </div>
+          <div class="lever-control lever-middle" data-lever-control="middle">
+            <span class="lever-name">CENTER / B</span>
+            <div class="lever-input">
+              <button type="button" data-rotor-adjust="middle" data-angle-step="-15" aria-label="Turn center rotor counterclockwise">−</button>
+              <span class="lever-angle" id="middle-lever-angle">30°</span>
+              <button type="button" data-rotor-adjust="middle" data-angle-step="15" aria-label="Turn center rotor clockwise">+</button>
+            </div>
+            <span class="lever-state" id="middle-lever-state" role="status" aria-live="polite">DRY</span>
+          </div>
+          <div class="lever-control lever-east" data-lever-control="east">
+            <span class="lever-name">EAST / C</span>
+            <div class="lever-input">
+              <button type="button" data-rotor-adjust="east" data-angle-step="-15" aria-label="Turn east rotor counterclockwise">−</button>
+              <span class="lever-angle" id="east-lever-angle">45°</span>
+              <button type="button" data-rotor-adjust="east" data-angle-step="15" aria-label="Turn east rotor clockwise">+</button>
+            </div>
+            <span class="lever-state" id="east-lever-state" role="status" aria-live="polite">DRY</span>
+          </div>
+        </div>
+
         <div class="tower-controls" aria-label="Wind controls">
           <button class="gust-button" type="button" data-gust="west" aria-label="Send a gust from the west tower">
             <span class="gust-icon">←</span><span class="gust-copy"><b>WEST TOWER</b><small>RELEASE GUST</small></span><span class="key-hint">A</span>

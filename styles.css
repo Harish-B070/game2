@@ -72,6 +72,49 @@ button { font: inherit; }
 .game-board.is-level-two .tower-controls { display: none; }
 .game-board.is-level-two .hud-right { display: none; }
 .game-board.is-level-two .wind-channel { animation: channel-flow 1.2s linear infinite; }
+.lever-controls { position: absolute; z-index: 2; inset: 0; display: none; pointer-events: none; }
+.game-board.is-level-two .lever-controls { display: block; }
+.lever-control {
+  position: absolute;
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+  width: 136px;
+  padding: 8px 10px;
+  overflow: hidden;
+  transform: translateX(-50%);
+  border: 1px solid #d5c59b70;
+  background: #172229e8;
+  box-shadow: 0 5px 16px #07111680;
+  pointer-events: auto;
+  transition: background .3s, border-color .3s, filter .3s;
+}
+.lever-west { left: 24%; bottom: 8%; }
+.lever-middle { left: 50%; bottom: 15%; }
+.lever-east { left: 76%; bottom: 22%; }
+.lever-name, .lever-state { color: #cbb88f; font: 8px var(--mono); letter-spacing: 1px; }
+.lever-input { display: flex; align-items: center; justify-content: center; gap: 8px; }
+.lever-input button {
+  width: 25px;
+  height: 25px;
+  padding: 0;
+  border: 1px solid #dfb55f70;
+  background: #28363a;
+  color: #f0d093;
+  font: 16px var(--sans);
+  cursor: pointer;
+}
+.lever-input button:hover, .lever-input button:focus-visible { background: #41504a; border-color: #efcf83; }
+.lever-input button:disabled { border-color: #a4c9c466; background: #54849a88; color: #d3e2dd; cursor: not-allowed; }
+.lever-angle { min-width: 38px; color: #f1e8d5; font: 10px var(--mono); text-align: center; }
+.lever-state { color: #a7b49b; font-size: 7px; }
+.lever-control::before, .lever-control::after { position: absolute; z-index: 1; pointer-events: none; content: ""; opacity: 0; transition: opacity .3s; }
+.lever-control::before { inset: 0; background: linear-gradient(180deg, #72b8c344, #28627b77); }
+.lever-control::after { top: 0; right: 0; left: 0; height: 2px; background: #c4e8df; box-shadow: 0 0 9px #bde8e3; }
+.lever-control.is-submerged { border-color: #91c9d1; background: #174259d9; filter: saturate(.72); }
+.lever-control.is-submerged::before, .lever-control.is-submerged::after { opacity: 1; }
+.lever-control.is-submerged::after { animation: lever-ripple 1.4s ease-in-out infinite alternate; }
+.lever-control.is-submerged .lever-state { color: #c7e9e9; }
 
 .cavern-art { position: absolute; z-index: -2; inset: 0; width: 100%; height: 100%; }
 .water-canvas { position: absolute; z-index: -1; inset: 0; width: 100%; height: 100%; opacity: 0; pointer-events: none; transition: opacity .4s; }
@@ -276,6 +319,7 @@ h1 em { color: #e6ba70; font-weight: 500; }
 @keyframes victory-spin { to { transform: rotate(-360deg); } }
 @keyframes victory-pulse { to { opacity: .5; transform: scale(1.18); } }
 @keyframes channel-flow { to { stroke-dashoffset: -24; opacity: 1; } }
+@keyframes lever-ripple { to { opacity: .55; transform: translateX(5px); } }
 
 @media (max-width: 760px) {
   .game-shell { width: calc(100% - 28px); padding-top: 12px; }
@@ -304,6 +348,12 @@ h1 em { color: #e6ba70; font-weight: 500; }
   .gust-copy b { font-size: 8px; letter-spacing: .5px; }
   .gust-copy small { font-size: 7px; }
   .key-hint { display: none; }
+  .lever-control { width: 102px; padding: 6px 4px; gap: 4px; }
+  .lever-name { font-size: 6px; letter-spacing: .5px; }
+  .lever-input { gap: 4px; }
+  .lever-input button { width: 21px; height: 21px; }
+  .lever-angle { min-width: 32px; font-size: 8px; }
+  .lever-state { font-size: 6px; }
   .play-button { bottom: 2%; }
   .board-footer { display: none; }
   .page-footer { font-size: 7px; }

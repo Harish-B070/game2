@@ -4,6 +4,8 @@ const playLabel = document.querySelector("#play-label");
 const gameMessage = document.querySelector("#game-message");
 const directionLabel = document.querySelector("#direction-label");
 const gustButtons = [...document.querySelectorAll(".gust-button")];
+const leverControls = [...document.querySelectorAll(".lever-control")];
+const leverButtons = [...document.querySelectorAll("[data-rotor-adjust]")];
 const seed = document.querySelector(".amber-seed");
 const rotors = [...document.querySelectorAll(".rotor")];
 const objectiveStatus = document.querySelector("#objective-status");
@@ -64,6 +66,7 @@ function resizeWaterCanvas() {
   waterCanvas.width = Math.max(1, Math.round(bounds.width * pixelRatio));
   waterCanvas.height = Math.max(1, Math.round(bounds.height * pixelRatio));
   waterContext.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+  updateLeverStates();
 }
 
 function drawWater(timestamp) {
@@ -141,8 +144,30 @@ function updateWater(timestamp) {
   displayedWaterLevel += (waterLevel - displayedWaterLevel) * (1 - Math.exp(-4 * delta));
   if (Math.abs(waterLevel - displayedWaterLevel) < 0.005) displayedWaterLevel = waterLevel;
 
+  updateLeverStates();
   drawWater(timestamp);
   waterAnimationFrame = requestAnimationFrame(updateWater);
+}
+
+function updateLeverStates() {
+  if (!board.classList.contains("is-level-two")) return;
+
+  const boardTop = board.getBoundingClientRect().top;
+  const waterHeight = Math.min(waterCanvasHeight * displayedWaterLevel * 0.075, waterCanvasHeight * 0.45);
+  const waterSurfaceY = waterCanvasHeight - waterHeight;
+
+  leverControls.forEach((lever) => {
+    const bounds = lever.getBoundingClientRect();
+    const leverCenterY = bounds.top + bounds.height / 2 - boardTop;
+    const submerged = displayedWaterLevel > 0 && waterSurfaceY <= leverCenterY;
+    const wasSubmerged = lever.classList.contains("is-submerged");
+
+    if (submerged === wasSubmerged) return;
+
+    lever.classList.toggle("is-submerged", submerged);
+    lever.querySelector(".lever-state").textContent = submerged ? "SUBMERGED" : "DRY";
+    lever.querySelectorAll("button").forEach((button) => { button.disabled = submerged; });
+  });
 }
 
 function startWaterChallenge() {
@@ -151,6 +176,7 @@ function startWaterChallenge() {
     waterNextRiseAt = performance.now() + waterRemainingMs;
   }
   lastWaterFrame = 0;
+  updateLeverStates();
   if (!waterAnimationFrame) waterAnimationFrame = requestAnimationFrame(updateWater);
 }
 
@@ -334,6 +360,7 @@ function setRotorAngle(rotor, angle) {
   rotor.setAttribute("aria-valuenow", String(clampedAngle));
   rotor.setAttribute("aria-valuetext", `${clampedAngle} degrees`);
   document.querySelector(`#${name}-rotor-angle`).textContent = `${towerName.toUpperCase()} / ${clampedAngle}°`;
+  document.querySelector(`#${name}-lever-angle`).textContent = `${clampedAngle}°`;
   windSpeedLabel.textContent = `${windSpeed.toFixed(1)} m/s`;
   gauge.setAttribute("aria-label", `${towerName} tower wind gauge: ${windSpeed.toFixed(1)} meters per second`);
   document.querySelector(`#${name}-gauge-needle`).setAttribute("transform", `translate(0 16) rotate(${needleAngle})`);
@@ -483,6 +510,13 @@ playButton.addEventListener("click", startGame);
 levelSwitch.addEventListener("click", switchLevel);
 gustButtons.forEach((button) => {
   button.addEventListener("click", () => releaseGust(button.dataset.gust));
+});
+leverButtons.forEach((button) => {
+  button.addEventListener("click", () => {
+    const rotor = rotors.find((candidate) => candidate.dataset.rotor === button.dataset.rotorAdjust);
+    const angle = Number(rotor.getAttribute("aria-valuenow"));
+    setRotorAngle(rotor, angle + Number(button.dataset.angleStep));
+  });
 });
 
 document.addEventListener("keydown", (event) => {
