@@ -5,6 +5,7 @@ const gameMessage = document.querySelector("#game-message");
 const directionLabel = document.querySelector("#direction-label");
 const gustButtons = [...document.querySelectorAll(".gust-button")];
 const seed = document.querySelector(".amber-seed");
+const rotors = [...document.querySelectorAll(".rotor")];
 
 let isPlaying = false;
 let gustCount = 0;
@@ -14,6 +15,84 @@ let velocityX = 0;
 let velocityY = 0;
 let lastFrame = 0;
 let animationFrame = 0;
+let draggedRotor = null;
+let dragPointerId = null;
+
+function setRotorAngle(rotor, angle) {
+  const clampedAngle = Math.max(0, Math.min(360, Math.round(angle)));
+  const name = rotor.dataset.rotor;
+  const originX = Number(rotor.dataset.originX);
+  const originY = Number(rotor.dataset.originY);
+
+  rotor.setAttribute("transform", `translate(${originX} ${originY}) rotate(${clampedAngle})`);
+  rotor.setAttribute("aria-valuenow", String(clampedAngle));
+  rotor.setAttribute("aria-valuetext", `${clampedAngle} degrees`);
+  document.querySelector(`#${name}-rotor-angle`).textContent = `${name.toUpperCase()} / ${clampedAngle}°`;
+}
+
+function angleAtPointer(rotor, event) {
+  const svg = rotor.ownerSVGElement;
+  const point = svg.createSVGPoint();
+  point.x = event.clientX;
+  point.y = event.clientY;
+
+  const localPoint = point.matrixTransform(svg.getScreenCTM().inverse());
+  const originX = Number(rotor.dataset.originX);
+  const originY = Number(rotor.dataset.originY);
+  const pointerAngle = Math.atan2(localPoint.y - originY, localPoint.x - originX) * 180 / Math.PI + 90;
+
+  return ((pointerAngle % 360) + 360) % 360;
+}
+
+function finishRotorDrag(rotor, event) {
+  if (draggedRotor !== rotor || dragPointerId !== event.pointerId) return;
+  draggedRotor = null;
+  dragPointerId = null;
+}
+
+rotors.forEach((rotor) => {
+  rotor.addEventListener("pointerdown", (event) => {
+    if (event.button !== 0) return;
+
+    event.preventDefault();
+    draggedRotor = rotor;
+    dragPointerId = event.pointerId;
+    rotor.setPointerCapture(event.pointerId);
+    setRotorAngle(rotor, angleAtPointer(rotor, event));
+  });
+
+  rotor.addEventListener("pointermove", (event) => {
+    if (draggedRotor !== rotor || dragPointerId !== event.pointerId) return;
+    setRotorAngle(rotor, angleAtPointer(rotor, event));
+  });
+
+  rotor.addEventListener("pointerup", (event) => finishRotorDrag(rotor, event));
+  rotor.addEventListener("pointercancel", (event) => finishRotorDrag(rotor, event));
+  rotor.addEventListener("lostpointercapture", (event) => finishRotorDrag(rotor, event));
+
+  rotor.addEventListener("keydown", (event) => {
+    const angle = Number(rotor.getAttribute("aria-valuenow"));
+    const adjustments = {
+      ArrowLeft: -5,
+      ArrowDown: -5,
+      ArrowRight: 5,
+      ArrowUp: 5,
+      PageDown: -15,
+      PageUp: 15,
+    };
+
+    if (event.key === "Home") {
+      event.preventDefault();
+      setRotorAngle(rotor, 0);
+    } else if (event.key === "End") {
+      event.preventDefault();
+      setRotorAngle(rotor, 360);
+    } else if (Object.prototype.hasOwnProperty.call(adjustments, event.key)) {
+      event.preventDefault();
+      setRotorAngle(rotor, angle + adjustments[event.key]);
+    }
+  });
+});
 
 function setSeedPosition() {
   seed.setAttribute("transform", `translate(${seedX - 720} ${seedY - 418})`);
@@ -87,7 +166,11 @@ gustButtons.forEach((button) => {
 });
 
 document.addEventListener("keydown", (event) => {
-  if (event.repeat || event.target instanceof HTMLButtonElement) return;
+  if (
+    event.repeat
+    || event.target instanceof HTMLButtonElement
+    || (event.target instanceof Element && event.target.closest('[role="slider"]'))
+  ) return;
   if (event.key.toLowerCase() === "a") releaseGust("west");
   if (event.key.toLowerCase() === "d") releaseGust("east");
 });

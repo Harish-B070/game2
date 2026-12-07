@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#111a24">
+    <title>Amber Anemometer</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <main class="game-shell">
+      <header class="topbar">
+        <a class="wordmark" href="#" aria-label="Amber Anemometer home">
+          <span class="wordmark-mark" aria-hidden="true">✦</span>
+          <span>FIELD NOTES <span class="wordmark-divider">/</span> 04</span>
+        </a>
+        <div class="topbar-status"><span class="status-dot"></span> WIND STUDY <span class="status-separator">•</span> CAVERN 01</div>
+      </header>
+
+      <section class="game-board" aria-label="Amber Anemometer wind puzzle">
+        <div class="board-grain" aria-hidden="true"></div>
+        <div class="cave-glow cave-glow-one" aria-hidden="true"></div>
+        <div class="cave-glow cave-glow-two" aria-hidden="true"></div>
+        <svg class="cavern-art" viewBox="0 0 1440 760" preserveAspectRatio="none" role="img" aria-label="A fossilized amber cavern with two wind towers and anemometer">
+          <defs>
+            <linearGradient id="cave" x1="0" y1="0" x2="0.15" y2="1">
+              <stop offset="0" stop-color="#29333a"/>
+              <stop offset=".46" stop-color="#1b272d"/>
+              <stop offset="1" stop-color="#111b22"/>
+            </linearGradient>
+            <linearGradient id="stone" x1="0" y1="0" x2="1" y2="1">
+              <stop stop-color="#46504d"/>
+              <stop offset=".5" stop-color="#303b3b"/>
+              <stop offset="1" stop-color="#202b30"/>
+            </linearGradient>
+            <linearGradient id="amber" x1="0" y1="0" x2="1" y2="1">
+              <stop stop-color="#ffe4a0"/>
+              <stop offset=".35" stop-color="#eeb952"/>
+              <stop offset="1" stop-color="#a95c29"/>
+            </linearGradient>
+            <linearGradient id="tower" x1="0" y1="0" x2="1" y2="0">
+              <stop stop-color="#765940"/>
+              <stop offset=".5" stop-color="#b58a57"/>
+              <stop offset="1" stop-color="#594737"/>
+            </linearGradient>
+            <pattern id="rock-speckle" width="56" height="48" patternUnits="userSpaceOnUse">
+              <circle cx="7" cy="12" r="1.2" fill="#d2bd8c" opacity=".17"/>
+              <circle cx="37" cy="31" r="1" fill="#f3d99e" opacity=".13"/>
+              <path d="M16 39l7-2" stroke="#a9a58b" stroke-width="1" opacity=".12"/>
+            </pattern>
+            <filter id="soft-glow" x="-100%" y="-100%" width="300%" height="300%">
+              <feGaussianBlur stdDeviation="9" result="blur"/>
+              <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+            <filter id="shadow" x="-40%" y="-40%" width="180%" height="180%">
+              <feDropShadow dx="0" dy="13" stdDeviation="12" flood-color="#080e12" flood-opacity=".5"/>
+            </filter>
+          </defs>
+          <rect width="1440" height="760" fill="url(#cave)"/>
+          <path d="M0 0h1440v140c-120 12-155 76-287 56-153-23-173-76-303-36-115 35-186-10-310 2C372 173 293 115 174 148 92 171 51 142 0 159Z" fill="#354044"/>
+          <path d="M0 0h1440v62c-118 8-171 54-274 41-119-15-171-72-270-40-95 30-174-6-255-13-93-8-155 26-237 12C287 46 220 0 129 28 79 44 31 28 0 46Z" fill="#46504d" opacity=".7"/>
+          <path d="M0 0h1440v760H0Z" fill="url(#rock-speckle)" opacity=".8"/>
+          <path d="M0 540c152-39 228-18 336 3 81 16 153 53 273 27 136-30 248-49 355-7 105 41 259 22 476-24v221H0Z" fill="#202c31"/>
+          <path d="M0 680c158-35 247-3 355 11 109 14 216-14 324 0 117 15 236 23 336 0 118-27 259-4 425 20v49H0Z" fill="#172229"/>
+          <g opacity=".8" fill="none" stroke="#b48b55">
+            <path d="M123 0c-25 115 37 167 15 251-9 36-39 63-24 109" stroke-width="3" opacity=".25"/>
+            <path d="M1314 0c14 82-47 117-30 190 8 34 52 57 43 104" stroke-width="4" opacity=".2"/>
+            <path d="M268 1c-9 58 26 86 13 130" stroke-width="2" opacity=".22"/>
+          </g>
+          <g class="stalactites" fill="#151f25">
+            <path d="M370 0h50l-17 73-16 21-6-42Z"/>
+            <path d="M787 0h32l-8 49-13 18-3-31Z"/>
+            <path d="M1025 0h45l-13 91-14 17-5-52Z"/>
+            <path d="M1172 0h22l-5 53-10 15-3-35Z"/>
+          </g>
+          <g class="crystals" opacity=".9">
+            <path d="m88 556 14-50 13 50-7 9h-12Z" fill="#e1a653" opacity=".7"/>
+            <path d="m111 560 11-35 11 35" fill="#9db0a1" opacity=".65"/>
+            <path d="m1324 548 15-59 13 59" fill="#dca653" opacity=".58"/>
+            <path d="m1354 553 10-40 12 40" fill="#a5b3a5" opacity=".5"/>
+          </g>
+          <g class="tower-group" filter="url(#shadow)">
+            <path d="M258 575h174l-17-44H275Z" fill="#574536"/>
+            <path d="M280 531h132l-23-256H303Z" fill="url(#tower)" stroke="#d0a76b" stroke-opacity=".42" stroke-width="2"/>
+            <path d="M299 506h95M295 463h102M291 420h110M287 377h117M283 334h125M279 291h132" stroke="#e1bd83" stroke-opacity=".32" stroke-width="4"/>
+            <path d="M304 532 321 278M388 532 371 278" stroke="#4a3b30" stroke-width="5" opacity=".8"/>
+            <path d="M270 276h151l-16-26H286Z" fill="#9e794e"/>
+            <rect x="293" y="544" width="102" height="31" rx="3" fill="#283238" stroke="#ac8a5c" stroke-width="2"/>
+            <text x="344" y="564" text-anchor="middle" fill="#dfc18d" font-size="11" letter-spacing="2">WEST / A</text>
+          </g>
+          <g class="tower-group" filter="url(#shadow)">
+            <path d="M1009 575h174l-17-44h-140Z" fill="#574536"/>
+            <path d="M1031 531h132l-23-256h-86Z" fill="url(#tower)" stroke="#d0a76b" stroke-opacity=".42" stroke-width="2"/>
+            <path d="M1050 506h95M1046 463h102M1042 420h110M1038 377h117M1034 334h125M1030 291h132" stroke="#e1bd83" stroke-opacity=".32" stroke-width="4"/>
+            <path d="m1055 532 17-254M1139 532l-17-254" stroke="#4a3b30" stroke-width="5" opacity=".8"/>
+            <path d="M1021 276h151l-16-26h-119Z" fill="#9e794e"/>
+            <rect x="1044" y="544" width="102" height="31" rx="3" fill="#283238" stroke="#ac8a5c" stroke-width="2"/>
+            <text x="1095" y="564" text-anchor="middle" fill="#dfc18d" font-size="11" letter-spacing="2">EAST / B</text>
+          </g>
+          <path class="rotor-link" d="M344 247Q417 158 515 193"/>
+          <path class="rotor-link" d="M1095 247Q1022 158 925 193"/>
+          <path class="rotor-link rotor-link-mobile" d="M344 247Q417 260 515 303"/>
+          <path class="rotor-link rotor-link-mobile" d="M1095 247Q1022 260 925 303"/>
+          <g class="anemometer">
+            <path d="M515 193H925" stroke="#9eaa9b" stroke-width="2" stroke-dasharray="4 8" opacity=".6"/>
+            <path d="M515 193v22M925 193v22" stroke="#c3a36a" stroke-width="2"/>
+            <circle class="sensor-node node-left" cx="515" cy="193" r="13" fill="#1c292e" stroke="#f0c66f" stroke-width="3"/>
+            <circle cx="515" cy="193" r="4" fill="#f6da9a"/>
+            <circle class="sensor-node node-right" cx="925" cy="193" r="13" fill="#1c292e" stroke="#f0c66f" stroke-width="3"/>
+            <circle cx="925" cy="193" r="4" fill="#f6da9a"/>
+            <path d="M720 193v53" stroke="#bd9b64" stroke-width="3"/>
+            <circle cx="720" cy="246" r="9" fill="#253238" stroke="#e2bb70" stroke-width="3"/>
+            <path d="M720 246l-38 15M720 246l38-15" stroke="#dfbd79" stroke-width="3"/>
+            <circle cx="682" cy="261" r="5" fill="#f4d893"/>
+            <circle cx="758" cy="231" r="5" fill="#f4d893"/>
+            <text x="720" y="162" text-anchor="middle" fill="#d7c6a0" font-size="11" letter-spacing="3">TWO-NODE ANEMOMETER</text>
+          </g>
+          <g class="rotor rotor-west" data-rotor="west" data-origin-x="344" data-origin-y="247" transform="translate(344 247) rotate(0)" tabindex="0" role="slider" aria-label="West cup rotor angle; use arrow keys to rotate" aria-valuemin="0" aria-valuemax="360" aria-valuenow="0" aria-valuetext="0 degrees">
+            <g class="rotor-spin">
+              <path d="M0 0v-29m0 29 25 14m-25-14-25 14m25-14v29" fill="none" stroke="#e7c787" stroke-width="3"/>
+              <ellipse cx="0" cy="-31" rx="7" ry="12" fill="#d9a95e"/>
+              <ellipse cx="27" cy="16" rx="7" ry="12" transform="rotate(58 27 16)" fill="#d9a95e"/>
+              <ellipse cx="-27" cy="16" rx="7" ry="12" transform="rotate(-58 -27 16)" fill="#d9a95e"/>
+              <circle r="6" fill="#f2d89e"/>
+            </g>
+          </g>
+          <g class="rotor rotor-east" data-rotor="east" data-origin-x="1095" data-origin-y="247" transform="translate(1095 247) rotate(0)" tabindex="0" role="slider" aria-label="East cup rotor angle; use arrow keys to rotate" aria-valuemin="0" aria-valuemax="360" aria-valuenow="0" aria-valuetext="0 degrees">
+            <g class="rotor-spin">
+              <path d="M0 0v-29m0 29 25 14m-25-14-25 14m25-14v29" fill="none" stroke="#e7c787" stroke-width="3"/>
+              <ellipse cx="0" cy="-31" rx="7" ry="12" fill="#d9a95e"/>
+              <ellipse cx="27" cy="16" rx="7" ry="12" transform="rotate(58 27 16)" fill="#d9a95e"/>
+              <ellipse cx="-27" cy="16" rx="7" ry="12" transform="rotate(-58 -27 16)" fill="#d9a95e"/>
+              <circle r="6" fill="#f2d89e"/>
+            </g>
+          </g>
+          <text id="west-rotor-angle" class="rotor-angle" x="344" y="316" text-anchor="middle">WEST / 0°</text>
+          <text id="east-rotor-angle" class="rotor-angle" x="1095" y="316" text-anchor="middle">EAST / 0°</text>
+          <g class="wind-gauge" transform="translate(478 465)">
+            <path d="M-46 17a49 49 0 0 1 92 0" fill="none" stroke="#55615b" stroke-width="5" stroke-linecap="round"/>
+            <path d="M-46 17a49 49 0 0 1 48-37" fill="none" stroke="#d8ae61" stroke-width="5" stroke-linecap="round"/>
+            <path d="M0 16l-22-21" stroke="#f1d38f" stroke-width="2"/>
+            <circle cy="16" r="4" fill="#f1d38f"/>
+            <text x="0" y="44" text-anchor="middle" fill="#cbb88f" font-size="9" letter-spacing="2">WIND / A</text>
+          </g>
+          <g class="wind-gauge" transform="translate(962 465)">
+            <path d="M-46 17a49 49 0 0 1 92 0" fill="none" stroke="#55615b" stroke-width="5" stroke-linecap="round"/>
+            <path d="M-46 17a49 49 0 0 1 48-37" fill="none" stroke="#d8ae61" stroke-width="5" stroke-linecap="round"/>
+            <path d="M0 16l22-21" stroke="#f1d38f" stroke-width="2"/>
+            <circle cy="16" r="4" fill="#f1d38f"/>
+            <text x="0" y="44" text-anchor="middle" fill="#cbb88f" font-size="9" letter-spacing="2">WIND / B</text>
+          </g>
+          <g class="amber-seed" filter="url(#soft-glow)">
+            <circle class="seed-halo" cx="720" cy="418" r="25" fill="#e9a443" opacity=".12"/>
+            <circle class="seed-core" cx="720" cy="418" r="10" fill="url(#amber)" stroke="#ffdda0" stroke-width="2"/>
+            <path d="M716 415q4-6 8 0t-3 9" fill="none" stroke="#fff0bd" stroke-width="1.5" opacity=".9"/>
+          </g>
+          <path d="M580 553h280" stroke="#9b8968" stroke-opacity=".3" stroke-dasharray="3 8"/>
+          <text x="720" y="588" text-anchor="middle" fill="#a4a493" font-size="10" letter-spacing="3" opacity=".7">THE PETRIFIED WINDWAY</text>
+          <g class="wind-streaks" stroke="#f1d69e" fill="none" stroke-linecap="round" opacity="0">
+            <path d="M425 376h128m-103 18h82m402-18h-128m103 18h-82" stroke-width="2"/>
+            <path d="M470 404h47m453 0h-47" stroke-width="1.5"/>
+          </g>
+        </svg>
+
+        <div class="board-heading">
+          <div class="eyebrow"><span class="eyebrow-line"></span> A SMALL PHYSICS EXPERIMENT</div>
+          <h1>Amber<br><em>Anemometer</em></h1>
+          <p>Read the ancient wind.<br>Guide the amber through.</p>
+        </div>
+
+        <div class="hud">
+          <div class="hud-cell">
+            <span class="hud-label">CHAMBER</span>
+            <span class="hud-value">01 <span class="hud-dim">/ 05</span></span>
+          </div>
+          <div class="hud-cell hud-center">
+            <span class="hud-label">WIND DIRECTION</span>
+            <span class="direction-reading"><span class="direction-arrow">↗</span> <span id="direction-label">CALM</span></span>
+          </div>
+          <div class="hud-cell hud-right">
+            <span class="hud-label">AMBER CHARGE</span>
+            <span class="charge-dots" aria-label="Three amber charges"><i></i><i></i><i></i></span>
+          </div>
+        </div>
+
+        <div class="game-message" aria-live="polite">
+          <span class="message-icon">✦</span>
+          <span id="game-message">The cavern is holding its breath.</span>
+        </div>
+
+        <div class="tower-controls" aria-label="Wind controls">
+          <button class="gust-button" type="button" data-gust="west" aria-label="Send a gust from the west tower">
+            <span class="gust-icon">←</span><span class="gust-copy"><b>WEST TOWER</b><small>RELEASE GUST</small></span><span class="key-hint">A</span>
+          </button>
+          <button class="gust-button" type="button" data-gust="east" aria-label="Send a gust from the east tower">
+            <span class="gust-icon">→</span><span class="gust-copy"><b>EAST TOWER</b><small>RELEASE GUST</small></span><span class="key-hint">D</span>
+          </button>
+        </div>
+        <button class="play-button" type="button" id="play-button"><span class="play-symbol">▶</span><span id="play-label">BEGIN EXPERIMENT</span></button>
+
+        <div class="board-footer"><span>FIELD STUDY 04 — FOSSILIZED CAVERN</span><span>MOVE AMBER WITH <b>WIND</b></span></div>
+      </section>
+      <footer class="page-footer"><span>AMBER ANEMOMETER <span>©</span> FIELDWORKS, 2024</span><span>AN EXPERIMENT IN STILLNESS &amp; MOTION</span></footer>
+    </main>
+    <script src="game.js"></script>
+  </body>
+</html>
