@@ -20,8 +20,15 @@ const eastTowerLabel = document.querySelector("#east-tower-label");
 const eastGaugeLabel = document.querySelector("#east-gauge-label");
 const directionTitle = document.querySelector("#direction-title");
 const messageIcon = document.querySelector(".message-icon");
+const waterCanvas = document.querySelector("#water-canvas");
+const waterContext = waterCanvas.getContext("2d");
+const waterTimer = document.querySelector("#water-timer");
+const waterCountdown = document.querySelector("#water-countdown");
+const waterLevelLabel = document.querySelector("#water-level-label");
 const maxWindSpeed = 18;
 const synchronizationDuration = 3000;
+const waterRiseInterval = 10000;
+const maxWaterLevel = 6;
 
 let isPlaying = false;
 let levelTwoUnlocked = false;
@@ -37,6 +44,127 @@ let dragPointerId = null;
 let synchronizationStartedAt = null;
 let synchronizationFrame = 0;
 let levelOneRotorAngles = { west: 0, east: 45 };
+let waterLevel = 0;
+let displayedWaterLevel = 0;
+let waterNextRiseAt = null;
+let waterRemainingMs = waterRiseInterval;
+let waterAnimationFrame = 0;
+let lastWaterFrame = 0;
+let waterCanvasWidth = 0;
+let waterCanvasHeight = 0;
+
+if (!waterContext) throw new Error("Canvas 2D context is unavailable.");
+
+function resizeWaterCanvas() {
+  const bounds = board.getBoundingClientRect();
+  const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+
+  waterCanvasWidth = bounds.width;
+  waterCanvasHeight = bounds.height;
+  waterCanvas.width = Math.max(1, Math.round(bounds.width * pixelRatio));
+  waterCanvas.height = Math.max(1, Math.round(bounds.height * pixelRatio));
+  waterContext.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+}
+
+function drawWater(timestamp) {
+  waterContext.clearRect(0, 0, waterCanvasWidth, waterCanvasHeight);
+  if (displayedWaterLevel <= 0.005) return;
+
+  const levelHeight = Math.min(waterCanvasHeight * displayedWaterLevel * 0.075, waterCanvasHeight * 0.45);
+  const surfaceY = waterCanvasHeight - levelHeight;
+  const phase = timestamp * 0.0015;
+  const amplitude = 2.5 + Math.min(displayedWaterLevel, maxWaterLevel) * 0.8;
+  const waveY = (x, offset) => surfaceY
+    + Math.sin(x * 0.014 + phase + offset) * amplitude
+    + Math.sin(x * 0.006 - phase * 1.1) * amplitude * 0.45;
+
+  waterContext.beginPath();
+  waterContext.moveTo(0, waveY(0, 0));
+  for (let x = 12; x <= waterCanvasWidth; x += 12) {
+    waterContext.lineTo(x, waveY(x, 0));
+  }
+  waterContext.lineTo(waterCanvasWidth, waterCanvasHeight);
+  waterContext.lineTo(0, waterCanvasHeight);
+  waterContext.closePath();
+
+  const waterGradient = waterContext.createLinearGradient(0, surfaceY, 0, waterCanvasHeight);
+  waterGradient.addColorStop(0, "rgba(102, 182, 183, 0.68)");
+  waterGradient.addColorStop(0.18, "rgba(50, 125, 150, 0.82)");
+  waterGradient.addColorStop(1, "rgba(21, 54, 75, 0.94)");
+  waterContext.fillStyle = waterGradient;
+  waterContext.fill();
+
+  waterContext.beginPath();
+  waterContext.moveTo(0, waveY(0, 0.65));
+  for (let x = 12; x <= waterCanvasWidth; x += 12) {
+    waterContext.lineTo(x, waveY(x, 0.65));
+  }
+  waterContext.strokeStyle = "rgba(208, 235, 219, 0.42)";
+  waterContext.lineWidth = 2;
+  waterContext.stroke();
+
+  waterContext.beginPath();
+  waterContext.moveTo(0, waveY(0, 1.8) + 10);
+  for (let x = 12; x <= waterCanvasWidth; x += 12) {
+    waterContext.lineTo(x, waveY(x, 1.8) + 10);
+  }
+  waterContext.strokeStyle = "rgba(193, 224, 214, 0.16)";
+  waterContext.lineWidth = 1;
+  waterContext.stroke();
+}
+
+function updateWater(timestamp) {
+  waterAnimationFrame = 0;
+  if (!board.classList.contains("is-level-two")) return;
+
+  while (waterNextRiseAt !== null && timestamp >= waterNextRiseAt && waterLevel < maxWaterLevel) {
+    waterLevel += 1;
+    waterRemainingMs = waterRiseInterval;
+    waterNextRiseAt += waterRiseInterval;
+    if (waterLevel === maxWaterLevel) {
+      waterNextRiseAt = null;
+      waterRemainingMs = 0;
+    }
+  }
+
+  if (waterNextRiseAt === null) {
+    waterCountdown.textContent = "MAX";
+    waterLevelLabel.textContent = `MAX LEVEL / ${maxWaterLevel}`;
+  } else {
+    const secondsLeft = Math.ceil(Math.max(0, waterNextRiseAt - timestamp) / 1000);
+    waterCountdown.textContent = `${String(secondsLeft).padStart(2, "0")}s`;
+    waterLevelLabel.textContent = `LEVEL ${waterLevel} / ${maxWaterLevel}`;
+  }
+
+  const delta = Math.min((timestamp - (lastWaterFrame || timestamp)) / 1000, 0.05);
+  lastWaterFrame = timestamp;
+  displayedWaterLevel += (waterLevel - displayedWaterLevel) * (1 - Math.exp(-4 * delta));
+  if (Math.abs(waterLevel - displayedWaterLevel) < 0.005) displayedWaterLevel = waterLevel;
+
+  drawWater(timestamp);
+  waterAnimationFrame = requestAnimationFrame(updateWater);
+}
+
+function startWaterChallenge() {
+  waterTimer.hidden = false;
+  if (waterLevel < maxWaterLevel && waterNextRiseAt === null) {
+    waterNextRiseAt = performance.now() + waterRemainingMs;
+  }
+  lastWaterFrame = 0;
+  if (!waterAnimationFrame) waterAnimationFrame = requestAnimationFrame(updateWater);
+}
+
+function pauseWaterChallenge() {
+  if (waterAnimationFrame) cancelAnimationFrame(waterAnimationFrame);
+  waterAnimationFrame = 0;
+  lastWaterFrame = 0;
+  if (waterNextRiseAt !== null) {
+    waterRemainingMs = Math.max(0, waterNextRiseAt - performance.now());
+    waterNextRiseAt = null;
+  }
+  waterContext.clearRect(0, 0, waterCanvasWidth, waterCanvasHeight);
+  waterTimer.hidden = true;
+}
 
 function calculateWindSpeed(angle) {
   const alignment = Math.abs(Math.cos(angle * Math.PI / 180));
@@ -94,6 +222,7 @@ function switchLevel() {
       east: Number(document.querySelector(".rotor-east").getAttribute("aria-valuenow")),
     };
     board.classList.add("is-level-two");
+    startWaterChallenge();
     objectiveLabel.textContent = "LEVEL 2 / RISING WATER";
     objectiveText.textContent = "Three-node anemometer";
     syncInstruction.textContent = "Each rotor adjusts its connected tower.";
@@ -121,6 +250,7 @@ function switchLevel() {
     return;
   }
 
+  pauseWaterChallenge();
   board.classList.remove("is-level-two");
   setRotorAngle(document.querySelector(".rotor-west"), levelOneRotorAngles.west);
   setRotorAngle(document.querySelector(".rotor-east"), levelOneRotorAngles.east);
@@ -365,4 +495,9 @@ document.addEventListener("keydown", (event) => {
   if (event.key.toLowerCase() === "d") releaseGust("east");
 });
 
-window.addEventListener("beforeunload", () => cancelAnimationFrame(animationFrame));
+resizeWaterCanvas();
+window.addEventListener("resize", resizeWaterCanvas);
+window.addEventListener("beforeunload", () => {
+  cancelAnimationFrame(animationFrame);
+  cancelAnimationFrame(waterAnimationFrame);
+});

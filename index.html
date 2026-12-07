@@ -217,6 +217,7 @@
             <path d="M470 404h47m453 0h-47" stroke-width="1.5"/>
           </g>
         </svg>
+          <canvas class="water-canvas" id="water-canvas" aria-hidden="true"></canvas>
 
         <div class="board-heading">
           <div class="eyebrow"><span class="eyebrow-line"></span> A SMALL PHYSICS EXPERIMENT</div>
@@ -236,6 +237,11 @@
           <div class="hud-cell hud-right">
             <span class="hud-label">AMBER CHARGE</span>
             <span class="charge-dots" aria-label="Three amber charges"><i></i><i></i><i></i></span>
+          </div>
+          <div class="hud-cell water-timer" id="water-timer" hidden>
+            <span class="hud-label">NEXT RISE IN</span>
+            <span class="hud-value" id="water-countdown" role="timer" aria-live="off">10s</span>
+            <span class="hud-dim" id="water-level-label">LEVEL 0 / 6</span>
           </div>
         </div>
 

@@ -74,6 +74,8 @@ button { font: inherit; }
 .game-board.is-level-two .wind-channel { animation: channel-flow 1.2s linear infinite; }
 
 .cavern-art { position: absolute; z-index: -2; inset: 0; width: 100%; height: 100%; }
+.water-canvas { position: absolute; z-index: -1; inset: 0; width: 100%; height: 100%; opacity: 0; pointer-events: none; transition: opacity .4s; }
+.game-board.is-level-two .water-canvas { opacity: 1; }
 .board-grain { position: absolute; z-index: -1; inset: 0; pointer-events: none; opacity: .18; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.16'/%3E%3C/svg%3E"); }
 .cave-glow { position: absolute; z-index: -1; width: 28vw; height: 16vw; border-radius: 50%; background: #dd9c3e; filter: blur(85px); opacity: .075; pointer-events: none; }
 .cave-glow-one { top: 36%; left: 35%; }
@@ -113,6 +115,10 @@ h1 em { color: #e6ba70; font-weight: 500; }
 .hud-label { color: #aaa995; font: 8px var(--mono); letter-spacing: 1.5px; }
 .hud-value { color: #f1e8d5; font: 20px var(--mono); letter-spacing: .5px; }
 .hud-dim { color: #8e9187; font-size: 12px; }
+.water-timer[hidden] { display: none; }
+.game-board.is-level-two .water-timer:not([hidden]) { display: grid; }
+.water-timer .hud-value { color: #a9d8d2; }
+.water-timer .hud-dim { white-space: nowrap; }
 .direction-reading { display: flex; align-items: center; gap: 7px; color: #e9c579; font: 11px var(--mono); letter-spacing: 1px; }
 .direction-arrow { font-size: 16px; }
 .charge-dots { display: flex; justify-content: flex-end; gap: 5px; padding-top: 4px; }
