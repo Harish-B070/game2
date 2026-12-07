@@ -31,6 +31,9 @@ const maxWindSpeed = 18;
 const synchronizationDuration = 3000;
 const waterRiseInterval = 10000;
 const maxWaterLevel = 6;
+const resinJamDuration = 3000;
+const resinDropIntervalMin = 2600;
+const resinDropIntervalRange = 1600;
 
 let isPlaying = false;
 let levelTwoUnlocked = false;
@@ -54,6 +57,9 @@ let waterAnimationFrame = 0;
 let lastWaterFrame = 0;
 let waterCanvasWidth = 0;
 let waterCanvasHeight = 0;
+let resinNextDropAt = null;
+const resinDroplets = [];
+const resinImpacts = [];
 
 if (!waterContext) throw new Error("Canvas 2D context is unavailable.");
 
@@ -116,6 +122,184 @@ function drawWater(timestamp) {
   waterContext.stroke();
 }
 
+function drawResin(timestamp) {
+  resinDroplets.forEach((drop) => {
+    const radius = drop.radius;
+    const resinGradient = waterContext.createRadialGradient(
+      drop.x - radius * 0.25,
+      drop.y - radius * 0.65,
+      radius * 0.1,
+      drop.x,
+      drop.y,
+      radius * 1.8,
+    );
+    resinGradient.addColorStop(0, "#fff0b5");
+    resinGradient.addColorStop(0.35, "#f5bd4e");
+    resinGradient.addColorStop(1, "#b75e24");
+
+    waterContext.save();
+    waterContext.shadowColor = "#f4a837";
+    waterContext.shadowBlur = 12;
+    waterContext.beginPath();
+    waterContext.moveTo(drop.x, drop.y - radius * 1.8);
+    waterContext.bezierCurveTo(
+      drop.x + radius * 0.55, drop.y - radius * 0.4,
+      drop.x + radius * 1.25, drop.y + radius * 0.25,
+      drop.x, drop.y + radius,
+    );
+    waterContext.bezierCurveTo(
+      drop.x - radius * 1.25, drop.y + radius * 0.25,
+      drop.x - radius * 0.55, drop.y - radius * 0.4,
+      drop.x, drop.y - radius * 1.8,
+    );
+    waterContext.fillStyle = resinGradient;
+    waterContext.fill();
+    waterContext.restore();
+  });
+
+  for (let index = resinImpacts.length - 1; index >= 0; index -= 1) {
+    const impact = resinImpacts[index];
+    const progress = (timestamp - impact.startedAt) / 420;
+    if (progress >= 1) {
+      resinImpacts.splice(index, 1);
+      continue;
+    }
+
+    waterContext.save();
+    waterContext.globalAlpha = 1 - progress;
+    waterContext.strokeStyle = "#ffd77a";
+    waterContext.lineWidth = 2;
+    waterContext.beginPath();
+    waterContext.arc(impact.x, impact.y, 4 + progress * 18, 0, Math.PI * 2);
+    waterContext.stroke();
+    waterContext.fillStyle = "#efa83b";
+    for (let particle = 0; particle < 5; particle += 1) {
+      const angle = particle * Math.PI * 2 / 5;
+      const distance = 4 + progress * 15;
+      waterContext.beginPath();
+      waterContext.arc(
+        impact.x + Math.cos(angle) * distance,
+        impact.y + Math.sin(angle) * distance,
+        2 * (1 - progress),
+        0,
+        Math.PI * 2,
+      );
+      waterContext.fill();
+    }
+    waterContext.restore();
+  }
+}
+
+function spawnResinDroplet() {
+  const rotor = rotors[Math.floor(Math.random() * rotors.length)];
+  const boardBounds = board.getBoundingClientRect();
+  const rotorBounds = rotor.getBoundingClientRect();
+  const spread = Math.max(4, rotorBounds.width * 0.3);
+
+  resinDroplets.push({
+    x: rotorBounds.left - boardBounds.left + rotorBounds.width / 2 + (Math.random() - 0.5) * spread,
+    y: -8,
+    radius: 4 + Math.random() * 2,
+    speed: 165 + Math.random() * 55,
+  });
+}
+
+function updateResinDroplets(timestamp, delta) {
+  if (resinNextDropAt !== null && timestamp >= resinNextDropAt) {
+    spawnResinDroplet();
+    resinNextDropAt = timestamp + resinDropIntervalMin + Math.random() * resinDropIntervalRange;
+  }
+
+  const boardBounds = board.getBoundingClientRect();
+  const rotorBounds = rotors.map((rotor) => {
+    const bounds = rotor.getBoundingClientRect();
+    return {
+      rotor,
+      left: bounds.left - boardBounds.left,
+      right: bounds.right - boardBounds.left,
+      top: bounds.top - boardBounds.top,
+      bottom: bounds.bottom - boardBounds.top,
+    };
+  });
+
+  for (let index = resinDroplets.length - 1; index >= 0; index -= 1) {
+    const drop = resinDroplets[index];
+    drop.y += drop.speed * delta;
+    const hit = rotorBounds.find(({ rotor, left, right, top, bottom }) => (
+      drop.x + drop.radius >= left
+      && drop.x - drop.radius <= right
+      && drop.y + drop.radius >= top
+      && drop.y - drop.radius <= bottom
+    ));
+
+    if (hit) {
+      jamRotor(hit.rotor, timestamp);
+      resinImpacts.push({ x: drop.x, y: drop.y, startedAt: timestamp });
+      resinDroplets.splice(index, 1);
+    } else if (drop.y - drop.radius > waterCanvasHeight) {
+      resinDroplets.splice(index, 1);
+    }
+  }
+}
+
+function updateRotorJams(timestamp) {
+  rotors.forEach((rotor) => {
+    if (
+      rotor.classList.contains("is-jammed")
+      && Number(rotor.dataset.jammedUntil) <= timestamp
+    ) {
+      clearRotorJam(rotor, true);
+    }
+  });
+}
+
+function updateLeverButtons(rotor) {
+  const lever = leverControls.find((control) => control.dataset.leverControl === rotor.dataset.rotor);
+  const jammed = rotor.classList.contains("is-jammed");
+  lever.classList.toggle("is-jammed", jammed);
+  lever.querySelector(".lever-jam-state").hidden = !jammed;
+  const disabled = jammed || lever.classList.contains("is-submerged");
+  lever.querySelectorAll("button").forEach((button) => { button.disabled = disabled; });
+}
+
+function jamRotor(rotor, timestamp) {
+  if (rotor.classList.contains("is-jammed")) return;
+
+  if (draggedRotor === rotor) {
+    if (rotor.hasPointerCapture(dragPointerId)) rotor.releasePointerCapture(dragPointerId);
+    draggedRotor = null;
+    dragPointerId = null;
+  }
+
+  rotor.classList.add("is-jammed");
+  rotor.dataset.jammedUntil = String(timestamp + resinJamDuration);
+  rotor.setAttribute("aria-disabled", "true");
+  rotor.setAttribute(
+    "aria-valuetext",
+    `${rotor.getAttribute("aria-valuenow")} degrees, jammed by amber resin`,
+  );
+  updateLeverButtons(rotor);
+  gameMessage.textContent = `${rotor.dataset.rotor.toUpperCase()} rotor jammed by amber resin for 3 seconds.`;
+}
+
+function clearRotorJam(rotor, announce) {
+  rotor.classList.remove("is-jammed");
+  delete rotor.dataset.jammedUntil;
+  rotor.setAttribute("aria-disabled", "false");
+  rotor.setAttribute("aria-valuetext", `${rotor.getAttribute("aria-valuenow")} degrees`);
+  updateLeverButtons(rotor);
+  if (announce) gameMessage.textContent = `${rotor.dataset.rotor.toUpperCase()} rotor freed from amber resin.`;
+}
+
+function clearResinHazards() {
+  resinDroplets.length = 0;
+  resinImpacts.length = 0;
+  resinNextDropAt = null;
+  rotors.forEach((rotor) => {
+    if (rotor.classList.contains("is-jammed")) clearRotorJam(rotor, false);
+  });
+}
+
 function updateWater(timestamp) {
   waterAnimationFrame = 0;
   if (!board.classList.contains("is-level-two")) return;
@@ -145,7 +329,10 @@ function updateWater(timestamp) {
   if (Math.abs(waterLevel - displayedWaterLevel) < 0.005) displayedWaterLevel = waterLevel;
 
   updateLeverStates();
+  updateRotorJams(timestamp);
+  updateResinDroplets(timestamp, delta);
   drawWater(timestamp);
+  drawResin(timestamp);
   waterAnimationFrame = requestAnimationFrame(updateWater);
 }
 
@@ -161,12 +348,12 @@ function updateLeverStates() {
     const leverCenterY = bounds.top + bounds.height / 2 - boardTop;
     const submerged = displayedWaterLevel > 0 && waterSurfaceY <= leverCenterY;
     const wasSubmerged = lever.classList.contains("is-submerged");
-
-    if (submerged === wasSubmerged) return;
-
-    lever.classList.toggle("is-submerged", submerged);
-    lever.querySelector(".lever-state").textContent = submerged ? "SUBMERGED" : "DRY";
-    lever.querySelectorAll("button").forEach((button) => { button.disabled = submerged; });
+    if (submerged !== wasSubmerged) {
+      lever.classList.toggle("is-submerged", submerged);
+      lever.querySelector(".lever-state").textContent = submerged ? "SUBMERGED" : "DRY";
+    }
+    const rotor = rotors.find((candidate) => candidate.dataset.rotor === lever.dataset.leverControl);
+    updateLeverButtons(rotor);
   });
 }
 
@@ -175,6 +362,7 @@ function startWaterChallenge() {
   if (waterLevel < maxWaterLevel && waterNextRiseAt === null) {
     waterNextRiseAt = performance.now() + waterRemainingMs;
   }
+  if (resinNextDropAt === null) resinNextDropAt = performance.now() + 1200;
   lastWaterFrame = 0;
   updateLeverStates();
   if (!waterAnimationFrame) waterAnimationFrame = requestAnimationFrame(updateWater);
@@ -188,6 +376,7 @@ function pauseWaterChallenge() {
     waterRemainingMs = Math.max(0, waterNextRiseAt - performance.now());
     waterNextRiseAt = null;
   }
+  clearResinHazards();
   waterContext.clearRect(0, 0, waterCanvasWidth, waterCanvasHeight);
   waterTimer.hidden = true;
 }
@@ -346,6 +535,8 @@ function updateEqualizationObjective() {
 }
 
 function setRotorAngle(rotor, angle) {
+  if (board.classList.contains("is-level-two") && rotor.classList.contains("is-jammed")) return;
+
   const clampedAngle = Math.max(0, Math.min(360, Math.round(angle)));
   const name = rotor.dataset.rotor;
   const towerName = name === "middle" ? "center" : name;
@@ -391,7 +582,7 @@ rotors.forEach((rotor) => {
   setRotorAngle(rotor, Number(rotor.getAttribute("aria-valuenow")));
 
   rotor.addEventListener("pointerdown", (event) => {
-    if (event.button !== 0) return;
+    if (event.button !== 0 || rotor.classList.contains("is-jammed")) return;
 
     event.preventDefault();
     draggedRotor = rotor;

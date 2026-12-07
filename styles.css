@@ -108,6 +108,7 @@ button { font: inherit; }
 .lever-input button:disabled { border-color: #a4c9c466; background: #54849a88; color: #d3e2dd; cursor: not-allowed; }
 .lever-angle { min-width: 38px; color: #f1e8d5; font: 10px var(--mono); text-align: center; }
 .lever-state { color: #a7b49b; font-size: 7px; }
+.lever-jam-state { color: #f0bf68; font: 7px var(--mono); letter-spacing: 1px; }
 .lever-control::before, .lever-control::after { position: absolute; z-index: 1; pointer-events: none; content: ""; opacity: 0; transition: opacity .3s; }
 .lever-control::before { inset: 0; background: linear-gradient(180deg, #72b8c344, #28627b77); }
 .lever-control::after { top: 0; right: 0; left: 0; height: 2px; background: #c4e8df; box-shadow: 0 0 9px #bde8e3; }
@@ -115,6 +116,9 @@ button { font: inherit; }
 .lever-control.is-submerged::before, .lever-control.is-submerged::after { opacity: 1; }
 .lever-control.is-submerged::after { animation: lever-ripple 1.4s ease-in-out infinite alternate; }
 .lever-control.is-submerged .lever-state { color: #c7e9e9; }
+.lever-control.is-jammed { border-color: #e0a34d; box-shadow: 0 0 12px #d9843344, 0 5px 16px #07111680; }
+.lever-control.is-jammed::after { opacity: 1; background: #f2b64f; box-shadow: 0 0 9px #f4b64f; animation: resin-jam-pulse .7s ease-in-out infinite alternate; }
+.lever-control.is-jammed .lever-input button:disabled { border-color: #e0a34d99; background: #694522; color: #f2d18a; }
 
 .cavern-art { position: absolute; z-index: -2; inset: 0; width: 100%; height: 100%; }
 .water-canvas { position: absolute; z-index: -1; inset: 0; width: 100%; height: 100%; opacity: 0; pointer-events: none; transition: opacity .4s; }
@@ -128,6 +132,8 @@ button { font: inherit; }
 .rotor { cursor: grab; touch-action: none; }
 .rotor:active { cursor: grabbing; }
 .rotor:focus-visible { filter: drop-shadow(0 0 7px #ffd27b); outline: none; }
+.rotor.is-jammed { cursor: not-allowed; filter: drop-shadow(0 0 8px #f0a53c); }
+.rotor.is-jammed .rotor-spin { animation-play-state: paused !important; filter: saturate(.55); }
 .rotor-angle { fill: #d7c6a0; font: 10px var(--mono); letter-spacing: 1.5px; }
 .gauge-needle { transition: transform .3s cubic-bezier(.2, .75, .25, 1); }
 .wind-speed { fill: #e9c579; font: 10px var(--mono); letter-spacing: .5px; }
@@ -320,6 +326,7 @@ h1 em { color: #e6ba70; font-weight: 500; }
 @keyframes victory-pulse { to { opacity: .5; transform: scale(1.18); } }
 @keyframes channel-flow { to { stroke-dashoffset: -24; opacity: 1; } }
 @keyframes lever-ripple { to { opacity: .55; transform: translateX(5px); } }
+@keyframes resin-jam-pulse { to { opacity: .48; } }
 
 @media (max-width: 760px) {
   .game-shell { width: calc(100% - 28px); padding-top: 12px; }
