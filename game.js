@@ -6,6 +6,7 @@ const directionLabel = document.querySelector("#direction-label");
 const gustButtons = [...document.querySelectorAll(".gust-button")];
 const seed = document.querySelector(".amber-seed");
 const rotors = [...document.querySelectorAll(".rotor")];
+const maxWindSpeed = 18;
 
 let isPlaying = false;
 let gustCount = 0;
@@ -18,16 +19,28 @@ let animationFrame = 0;
 let draggedRotor = null;
 let dragPointerId = null;
 
+function calculateWindSpeed(angle) {
+  const alignment = Math.abs(Math.cos(angle * Math.PI / 180));
+  return Number((maxWindSpeed * alignment).toFixed(1));
+}
+
 function setRotorAngle(rotor, angle) {
   const clampedAngle = Math.max(0, Math.min(360, Math.round(angle)));
   const name = rotor.dataset.rotor;
   const originX = Number(rotor.dataset.originX);
   const originY = Number(rotor.dataset.originY);
+  const windSpeed = calculateWindSpeed(clampedAngle);
+  const windSpeedLabel = document.querySelector(`#${name}-wind-speed`);
+  const gauge = windSpeedLabel.closest(".wind-gauge");
+  const needleAngle = -90 + windSpeed / maxWindSpeed * 180;
 
   rotor.setAttribute("transform", `translate(${originX} ${originY}) rotate(${clampedAngle})`);
   rotor.setAttribute("aria-valuenow", String(clampedAngle));
   rotor.setAttribute("aria-valuetext", `${clampedAngle} degrees`);
   document.querySelector(`#${name}-rotor-angle`).textContent = `${name.toUpperCase()} / ${clampedAngle}°`;
+  windSpeedLabel.textContent = `${windSpeed.toFixed(1)} m/s`;
+  gauge.setAttribute("aria-label", `${name} tower wind gauge: ${windSpeed.toFixed(1)} meters per second`);
+  document.querySelector(`#${name}-gauge-needle`).setAttribute("transform", `translate(0 16) rotate(${needleAngle})`);
 }
 
 function angleAtPointer(rotor, event) {
@@ -51,6 +64,8 @@ function finishRotorDrag(rotor, event) {
 }
 
 rotors.forEach((rotor) => {
+  setRotorAngle(rotor, Number(rotor.getAttribute("aria-valuenow")));
+
   rotor.addEventListener("pointerdown", (event) => {
     if (event.button !== 0) return;
 

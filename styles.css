@@ -75,6 +75,8 @@ button { font: inherit; }
 .rotor:active { cursor: grabbing; }
 .rotor:focus-visible { filter: drop-shadow(0 0 7px #ffd27b); outline: none; }
 .rotor-angle { fill: #d7c6a0; font: 10px var(--mono); letter-spacing: 1.5px; }
+.gauge-needle { transition: transform .3s cubic-bezier(.2, .75, .25, 1); }
+.wind-speed { fill: #e9c579; font: 10px var(--mono); letter-spacing: .5px; }
 
 .board-heading { position: absolute; top: 8%; left: 8%; z-index: 1; }
 .eyebrow { display: flex; align-items: center; gap: 9px; color: #c4b38d; font: 9px var(--mono); letter-spacing: 2px; }
