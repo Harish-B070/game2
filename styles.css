@@ -64,6 +64,15 @@ button { font: inherit; }
   box-shadow: 0 25px 80px #060b10a6, inset 0 0 0 5px #111a20;
 }
 
+.level-two-only { display: none; }
+.game-board.is-level-two .level-one-only { display: none; }
+.game-board.is-level-two .level-two-only { display: inline; }
+.game-board.is-level-two .board-heading,
+.game-board.is-level-two .play-button,
+.game-board.is-level-two .tower-controls { display: none; }
+.game-board.is-level-two .hud-right { display: none; }
+.game-board.is-level-two .wind-channel { animation: channel-flow 1.2s linear infinite; }
+
 .cavern-art { position: absolute; z-index: -2; inset: 0; width: 100%; height: 100%; }
 .board-grain { position: absolute; z-index: -1; inset: 0; pointer-events: none; opacity: .18; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.16'/%3E%3C/svg%3E"); }
 .cave-glow { position: absolute; z-index: -1; width: 28vw; height: 16vw; border-radius: 50%; background: #dd9c3e; filter: blur(85px); opacity: .075; pointer-events: none; }
@@ -133,7 +142,18 @@ h1 em { color: #e6ba70; font-weight: 500; }
 .sync-meter { height: 3px; overflow: hidden; background: #d7c6a02e; }
 .sync-meter[hidden] { display: none; }
 .sync-meter > span { display: block; width: 100%; height: 100%; transform: scaleX(0); transform-origin: left center; background: var(--amber); }
-.level-two-unlock { color: #c5dda9; font: 9px var(--mono); letter-spacing: 1px; }
+.level-switch {
+  justify-self: start;
+  padding: 6px 9px;
+  border: 1px solid #9ab88a8c;
+  background: #293d31;
+  color: #d3e6ba;
+  font: 8px var(--mono);
+  letter-spacing: .8px;
+  cursor: pointer;
+}
+.level-switch:hover, .level-switch:focus-visible { background: #3a523e; }
+.level-switch[hidden] { display: none; }
 .objective-status[data-state="success"] { border-color: #9ab88a8c; background: #1b2c26e8; }
 .objective-status[data-state="success"] .objective-status-icon,
 .objective-status[data-state="success"] .objective-text { color: #c5dda9; }
@@ -231,6 +251,9 @@ h1 em { color: #e6ba70; font-weight: 500; }
 .game-board.gusting-east .wind-streaks { opacity: .9; animation: breeze-east .45s ease-out; }
 .game-board.gusting-west .seed-core, .game-board.gusting-east .seed-core { filter: drop-shadow(0 0 8px #ffd27b); }
 .game-board.gusting-west .rotor-west .rotor-spin, .game-board.gusting-east .rotor-east .rotor-spin { animation-duration: .2s; }
+.game-board.is-level-two.is-playing .rotor-middle .rotor-spin { animation: rotor-spin .7s linear infinite; transform-box: fill-box; transform-origin: center; }
+.game-board.is-level-two.gusting-west .rotor-middle .rotor-spin,
+.game-board.is-level-two.gusting-east .rotor-middle .rotor-spin { animation-duration: .2s; }
 .game-board.is-victory .mechanism-halo { opacity: .25; animation: victory-pulse 1.8s ease-in-out infinite alternate; }
 .game-board.is-victory .mechanism-ring { stroke: #ffe3a0; opacity: .95; animation: mechanism-spin 8s linear infinite; transform-box: fill-box; transform-origin: center; }
 .game-board.is-victory .mechanism-ring-inner { stroke: #f0c66f; opacity: .9; }
@@ -246,6 +269,7 @@ h1 em { color: #e6ba70; font-weight: 500; }
 @keyframes mechanism-spin { to { transform: rotate(360deg); } }
 @keyframes victory-spin { to { transform: rotate(-360deg); } }
 @keyframes victory-pulse { to { opacity: .5; transform: scale(1.18); } }
+@keyframes channel-flow { to { stroke-dashoffset: -24; opacity: 1; } }
 
 @media (max-width: 760px) {
   .game-shell { width: calc(100% - 28px); padding-top: 12px; }
@@ -266,6 +290,8 @@ h1 em { color: #e6ba70; font-weight: 500; }
   .objective-status { top: auto; right: 7%; bottom: 45%; min-width: 0; padding: 8px 10px; }
   .objective-label { font-size: 7px; letter-spacing: .8px; }
   .objective-text { font-size: 9px; }
+  .sync-instruction { font-size: 7px; }
+  .level-switch { font-size: 7px; padding: 5px 7px; }
   .game-message { bottom: 25%; font-size: 9px; }
   .tower-controls { bottom: 8%; width: 90%; gap: 7px; }
   .gust-button { gap: 7px; padding: 10px 8px; }
