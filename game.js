@@ -9,10 +9,16 @@ const rotors = [...document.querySelectorAll(".rotor")];
 const objectiveStatus = document.querySelector("#objective-status");
 const objectiveStatusIcon = document.querySelector("#objective-status-icon");
 const objectiveText = document.querySelector("#objective-text");
+const syncInstruction = document.querySelector("#sync-instruction");
+const syncMeter = document.querySelector("#sync-meter");
+const syncProgress = document.querySelector("#sync-progress");
+const levelTwoUnlock = document.querySelector("#level-two-unlock");
+const messageIcon = document.querySelector(".message-icon");
 const maxWindSpeed = 18;
+const synchronizationDuration = 3000;
 
 let isPlaying = false;
-let objectiveComplete = null;
+let levelTwoUnlocked = false;
 let gustCount = 0;
 let seedX = 720;
 let seedY = 418;
@@ -22,26 +28,91 @@ let lastFrame = 0;
 let animationFrame = 0;
 let draggedRotor = null;
 let dragPointerId = null;
+let synchronizationStartedAt = null;
+let synchronizationFrame = 0;
 
 function calculateWindSpeed(angle) {
   const alignment = Math.abs(Math.cos(angle * Math.PI / 180));
   return Number((maxWindSpeed * alignment).toFixed(1));
 }
 
-function updateEqualizationObjective() {
+function windSpeedsMatch() {
   const [westRotor, eastRotor] = rotors;
   const westSpeed = calculateWindSpeed(Number(westRotor.getAttribute("aria-valuenow")));
   const eastSpeed = calculateWindSpeed(Number(eastRotor.getAttribute("aria-valuenow")));
-  const isComplete = westSpeed === eastSpeed;
+  return westSpeed === eastSpeed;
+}
 
-  if (objectiveComplete === isComplete) return;
+function resetSynchronization() {
+  if (synchronizationFrame) cancelAnimationFrame(synchronizationFrame);
+  synchronizationFrame = 0;
+  synchronizationStartedAt = null;
+  syncMeter.hidden = true;
+  syncMeter.setAttribute("aria-valuenow", "0");
+  syncProgress.style.transform = "scaleX(0)";
+  objectiveStatus.dataset.state = "active";
+  objectiveStatusIcon.textContent = "↔";
+  objectiveText.textContent = "Match both wind speeds";
+  syncInstruction.textContent = "Keep both gauges matched for 3 seconds.";
+}
 
-  objectiveComplete = isComplete;
-  objectiveStatus.dataset.state = isComplete ? "success" : "active";
-  objectiveStatusIcon.textContent = isComplete ? "✓" : "↔";
-  objectiveText.textContent = isComplete
-    ? "WIND SPEEDS MATCH — PUZZLE COMPLETE"
-    : "Match both wind speeds";
+function completeLevelOne() {
+  if (levelTwoUnlocked) return;
+
+  levelTwoUnlocked = true;
+  synchronizationStartedAt = null;
+  synchronizationFrame = 0;
+  syncProgress.style.transform = "scaleX(1)";
+  syncMeter.setAttribute("aria-valuenow", "100");
+  objectiveStatus.dataset.state = "success";
+  objectiveStatusIcon.textContent = "✓";
+  objectiveText.textContent = "LEVEL 1 COMPLETE";
+  syncInstruction.textContent = "Ancient amber mechanism activated.";
+  levelTwoUnlock.hidden = false;
+  board.classList.add("is-victory");
+  gameMessage.classList.add("is-victory");
+  messageIcon.textContent = "✓";
+  gameMessage.textContent = "The amber mechanism awakens. Level 2 unlocked.";
+}
+
+function updateSynchronization(timestamp) {
+  synchronizationFrame = 0;
+  if (levelTwoUnlocked) return;
+  if (!windSpeedsMatch()) {
+    resetSynchronization();
+    return;
+  }
+
+  const elapsed = timestamp - synchronizationStartedAt;
+  const progress = Math.min(elapsed / synchronizationDuration, 1);
+  syncProgress.style.transform = `scaleX(${progress})`;
+  syncMeter.setAttribute("aria-valuenow", String(Math.round(progress * 100)));
+
+  if (progress === 1) {
+    completeLevelOne();
+    return;
+  }
+
+  synchronizationFrame = requestAnimationFrame(updateSynchronization);
+}
+
+function updateEqualizationObjective() {
+  if (levelTwoUnlocked) return;
+
+  if (!windSpeedsMatch()) {
+    if (synchronizationStartedAt !== null) resetSynchronization();
+    return;
+  }
+
+  if (synchronizationStartedAt !== null) return;
+
+  synchronizationStartedAt = performance.now();
+  syncMeter.hidden = false;
+  objectiveStatus.dataset.state = "syncing";
+  objectiveStatusIcon.textContent = "◌";
+  objectiveText.textContent = "Wind speeds matched";
+  syncInstruction.textContent = "Hold steady while the mechanism synchronizes.";
+  synchronizationFrame = requestAnimationFrame(updateSynchronization);
 }
 
 function setRotorAngle(rotor, angle) {
@@ -160,11 +231,16 @@ function startGame() {
     seedY = 418;
     velocityX = 0;
     velocityY = 0;
-    setRotorAngle(document.querySelector(".rotor-west"), 0);
-    setRotorAngle(document.querySelector(".rotor-east"), 45);
+    if (!levelTwoUnlocked) {
+      resetSynchronization();
+      setRotorAngle(document.querySelector(".rotor-west"), 0);
+      setRotorAngle(document.querySelector(".rotor-east"), 45);
+    }
     gustButtons.forEach((button) => { button.disabled = false; });
     document.querySelectorAll(".charge-dots i").forEach((dot) => { dot.style.opacity = "1"; });
-    gameMessage.textContent = "The cavern is holding its breath.";
+    gameMessage.textContent = levelTwoUnlocked
+      ? "The amber mechanism is active. Level 2 is unlocked."
+      : "The cavern is holding its breath.";
     directionLabel.textContent = "CALM";
     setSeedPosition();
     return;

@@ -155,6 +155,16 @@
             <text x="0" y="44" text-anchor="middle" fill="#cbb88f" font-size="9" letter-spacing="2">WIND / B</text>
             <text id="east-wind-speed" class="wind-speed" x="0" y="62" text-anchor="middle">12.7 m/s</text>
           </g>
+          <g class="amber-mechanism" transform="translate(720 418)">
+            <circle class="mechanism-halo" r="52" fill="#e9a443" opacity="0"/>
+            <circle class="mechanism-ring" r="38" fill="none" stroke="#d9ae61" stroke-width="1.5" stroke-dasharray="2 6" opacity=".5"/>
+            <circle class="mechanism-ring-inner" r="25" fill="none" stroke="#c5934b" stroke-width="1" opacity=".45"/>
+            <path d="M0-43v-7M0 43v7M-43 0h-7M43 0h7M-30.4-30.4l-5-5M30.4 30.4l5 5M30.4-30.4l5-5M-30.4 30.4l-5 5" stroke="#e4bd72" stroke-width="2" opacity=".55"/>
+          </g>
+          <g class="victory-burst" transform="translate(720 418)" fill="none" stroke="#f3d48f" stroke-linecap="round">
+            <path d="M0-67v13M0 67V54M-67 0h13M67 0H54M-47.4-47.4l9.2 9.2M47.4 47.4l-9.2-9.2M47.4-47.4l-9.2 9.2M-47.4 47.4l9.2-9.2" stroke-width="2"/>
+            <circle r="59" stroke-width="1" stroke-dasharray="2 9"/>
+          </g>
           <g class="amber-seed" filter="url(#soft-glow)">
             <circle class="seed-halo" cx="720" cy="418" r="25" fill="#e9a443" opacity=".12"/>
             <circle class="seed-core" cx="720" cy="418" r="10" fill="url(#amber)" stroke="#ffdda0" stroke-width="2"/>
@@ -194,6 +204,9 @@
           <span class="objective-copy">
             <span class="objective-label">PUZZLE 01 / OBJECTIVE</span>
             <span class="objective-text" id="objective-text">Match both wind speeds</span>
+            <span class="sync-instruction" id="sync-instruction">Keep both gauges matched for 3 seconds.</span>
+            <span class="sync-meter" id="sync-meter" role="progressbar" aria-label="Three-second wind synchronization" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" hidden><span id="sync-progress"></span></span>
+            <span class="level-two-unlock" id="level-two-unlock" hidden>LEVEL 2 UNLOCKED</span>
           </span>
         </div>
 

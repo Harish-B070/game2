@@ -129,9 +129,16 @@ h1 em { color: #e6ba70; font-weight: 500; }
 .objective-copy { display: grid; gap: 5px; }
 .objective-label { color: #aaa995; font: 8px var(--mono); letter-spacing: 1.2px; }
 .objective-text { color: #e8dfcb; font: 10px var(--mono); letter-spacing: .3px; }
+.sync-instruction { color: #aaa995; font: 8px var(--mono); letter-spacing: .2px; }
+.sync-meter { height: 3px; overflow: hidden; background: #d7c6a02e; }
+.sync-meter[hidden] { display: none; }
+.sync-meter > span { display: block; width: 100%; height: 100%; transform: scaleX(0); transform-origin: left center; background: var(--amber); }
+.level-two-unlock { color: #c5dda9; font: 9px var(--mono); letter-spacing: 1px; }
 .objective-status[data-state="success"] { border-color: #9ab88a8c; background: #1b2c26e8; }
 .objective-status[data-state="success"] .objective-status-icon,
 .objective-status[data-state="success"] .objective-text { color: #c5dda9; }
+.objective-status[data-state="syncing"] { border-color: #e3b86899; }
+.objective-status[data-state="success"] .sync-meter > span { background: #c5dda9; }
 
 .game-message {
   position: absolute;
@@ -224,6 +231,11 @@ h1 em { color: #e6ba70; font-weight: 500; }
 .game-board.gusting-east .wind-streaks { opacity: .9; animation: breeze-east .45s ease-out; }
 .game-board.gusting-west .seed-core, .game-board.gusting-east .seed-core { filter: drop-shadow(0 0 8px #ffd27b); }
 .game-board.gusting-west .rotor-west .rotor-spin, .game-board.gusting-east .rotor-east .rotor-spin { animation-duration: .2s; }
+.game-board.is-victory .mechanism-halo { opacity: .25; animation: victory-pulse 1.8s ease-in-out infinite alternate; }
+.game-board.is-victory .mechanism-ring { stroke: #ffe3a0; opacity: .95; animation: mechanism-spin 8s linear infinite; transform-box: fill-box; transform-origin: center; }
+.game-board.is-victory .mechanism-ring-inner { stroke: #f0c66f; opacity: .9; }
+.game-board.is-victory .victory-burst { opacity: .85; animation: victory-spin 12s linear infinite; transform-box: fill-box; transform-origin: center; }
+.game-message.is-victory { border-color: #9ab88a8c; background: #1b2c26e8; color: #d9e8c7; box-shadow: 0 0 24px #d8c07a20; }
 
 @keyframes rotor-spin { to { transform: rotate(360deg); } }
 @keyframes pulse { to { opacity: .32; r: 34; } }
@@ -231,6 +243,9 @@ h1 em { color: #e6ba70; font-weight: 500; }
 @keyframes breeze { to { transform: translateX(12px); opacity: .28; } }
 @keyframes breeze-west { 50% { transform: translateX(28px); } }
 @keyframes breeze-east { 50% { transform: translateX(-28px); } }
+@keyframes mechanism-spin { to { transform: rotate(360deg); } }
+@keyframes victory-spin { to { transform: rotate(-360deg); } }
+@keyframes victory-pulse { to { opacity: .5; transform: scale(1.18); } }
 
 @media (max-width: 760px) {
   .game-shell { width: calc(100% - 28px); padding-top: 12px; }
